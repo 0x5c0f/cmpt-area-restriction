@@ -1,0 +1,3 @@
+cmptAreaRestrictionPending = "正在检测访问权限..."
+cmptAreaRestrictionTitle = "抱歉，您当前所在的区域暂无权限访问本篇内容。"
+cmptAreaRestrictionDescription = "为遵循您所在地区适用的法律法规，本篇内容暂不提供访问。感谢您的理解。"

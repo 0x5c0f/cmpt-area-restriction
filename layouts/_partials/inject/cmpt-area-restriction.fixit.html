@@ -1,0 +1,57 @@
+{{- if .IsPage -}}
+  {{- $pageParams := .Params | default dict -}}
+  {{- $default := site.Params.page.areaRestriction | default site.Params.page.arearestriction | default dict -}}
+  {{- $pageCfg := $pageParams.areaRestriction | default $pageParams.arearestriction -}}
+  {{- $cfg := dict -}}
+  {{- $enable := ($default.enable | default false) -}}
+
+  {{- if reflect.IsMap $pageCfg -}}
+    {{- $cfg = $pageCfg | merge $default -}}
+    {{- if isset $pageCfg "enable" -}}
+      {{- $enable = index $pageCfg "enable" -}}
+    {{- end -}}
+  {{- else if eq $pageCfg true -}}
+    {{- $cfg = dict "enable" true | merge $default -}}
+    {{- $enable = true -}}
+  {{- else if eq $pageCfg false -}}
+    {{- $cfg = dict "enable" false | merge $default -}}
+    {{- $enable = false -}}
+  {{- else -}}
+    {{- $cfg = $default -}}
+  {{- end -}}
+
+  {{- $countries := slice -}}
+  {{- with $cfg.countries -}}
+    {{- if reflect.IsSlice . -}}
+      {{- range . -}}
+        {{- $country := upper (strings.TrimSpace (printf "%v" .)) -}}
+        {{- if findRE "^[A-Z]{2}$" $country -}}
+          {{- $countries = $countries | append $country -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else if reflect.IsString . -}}
+      {{- range (split . ",") -}}
+        {{- $country := upper (strings.TrimSpace .) -}}
+        {{- if findRE "^[A-Z]{2}$" $country -}}
+          {{- $countries = $countries | append $country -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if (eq $enable true) | and (gt (len ($countries | uniq)) 0) -}}
+    {{- $fingerprint := .Site.Store.Get "fingerprint" -}}
+
+    {{- $styleOptions := dict "Source" "css/cmpt-area-restriction.fixit.scss" "Fingerprint" $fingerprint -}}
+    {{- $toCSS := dict "targetPath" "css/cmpt-area-restriction.fixit.min.css" "enableSourceMap" true -}}
+    {{- $styleOptions = dict "Context" . "ToCSS" $toCSS | merge $styleOptions -}}
+    {{- partial "plugin/style.html" $styleOptions -}}
+
+    {{- $targetPath := "js/cmpt-area-restriction.fixit.min.js" -}}
+    {{- $build := dict "targetPath" $targetPath "minify" hugo.IsProduction -}}
+    {{- if not hugo.IsProduction -}}
+      {{- $build = dict "sourceMap" "external" | merge $build -}}
+    {{- end -}}
+    {{- dict "Source" (resources.Get "js/cmpt-area-restriction.fixit.js") "Build" $build "Fingerprint" $fingerprint "Defer" true | dict "Page" . "Data" | partial "store/script.html" -}}
+  {{- end -}}
+{{- end -}}

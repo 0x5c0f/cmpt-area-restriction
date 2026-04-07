@@ -1,44 +1,43 @@
 <!-- markdownlint-disable-file MD033 MD041 -->
-<h1 align="center">{component-xxx} | FixIt</h1>
+<h1 align="center">cmpt-area-restriction | FixIt</h1>
 
-<!-- TODO 如有需要，请在此处添加图片 -->
-
-<div align="center" class="ignore">
-  <p><!-- TODO 如有需要，请在此处添加描述 --></p>
+<div align="center">
+  <p>为 FixIt 主题提供文章正文区域访问限制组件（基于自定义块实现）。</p>
   简体中文 |
-  <a href="https://fixit.lruihao.cn/zh-cn/ecosystem/hugo-fixit/{component-xxx}/?lang=chinese_traditional">繁體中文</a> |
-  <a href="/README.en.md">English</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=french">Français</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=russian">Русский язык</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=spanish">Español</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=hindi">हिन्दी</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=deutsch">deutsch</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=korean">한국어</a> |
-  <a href="https://fixit.lruihao.cn/ecosystem/hugo-fixit/{component-xxx}/?lang=japanese">しろうと</a>
+  <a href="/README.en.md">English</a>
 </div>
 
-## Demo
+## 简介
 
-TODO 如有需要，请在此处添加演示
+`cmpt-area-restriction` 是一个面向 FixIt 的主题组件：
+
+- 仅限制文章页正文内容可见性（`posts/single`）
+- 通过 FixIt Custom Blocks 接入，不修改主题核心模板
+- 支持全局配置与页面 Front Matter 覆盖
+- 支持按国家/地区黑白名单控制访问
+
+> 注意：这是浏览器端判定的“软限制（伪限制）”，不等价于强安全访问控制。
 
 ## 特性
 
-- [ ] Foo
-- [ ] Bar
+- 基于 `customPartials.postContentBefore` 注入限制提示容器
+- 基于 `customPartials.assets` 注入独立 CSS/JS
+- 配置优先级：页面配置 > 全局配置 > 组件默认值
+- 支持 `blacklist` / `whitelist`
+- 支持 `onDetectionFailure = allow | deny`
+- 支持自定义地理位置查询 API（`provider.api`，默认空）
+- 默认提示文案支持多语言
 
 ## 要求
 
-- FixIt v0.4.0 或更高版本。
+- FixIt `v0.4.0` 或更高版本
+- Hugo Extended `v0.156.0` 或更高版本
 
 ## 安装组件
 
-安装方式与 [安装主题](https://fixit.lruihao.cn/zh-cn/documentation/installation/) 相同，有多种安装方式，任选一种即可，这里介绍两种主流方式。
-
 ### 作为 Hugo 模块安装
 
-首先确保你的项目本身是一个 [Hugo 模块](https://gohugo.io/hugo-modules/use-modules/#initialize-a-new-module)。
-
-然后将此主题组件添加到你的 `hugo.toml` 配置文件中：
+在站点 `hugo.toml` 中添加：
 
 ```toml
 [module]
@@ -47,12 +46,10 @@ TODO 如有需要，请在此处添加演示
 path = "github.com/hugo-fixit/FixIt"
 
 [[module.imports]]
-path = "github.com/hugo-fixit/{component-xxx}"
+path = "github.com/0x5c0f/cmpt-area-restriction"
 ```
 
-在 Hugo 的第一次启动时，它将下载所需的文件。
-
-要更新到模块的最新版本，请运行：
+更新模块：
 
 ```bash
 hugo mod get -u
@@ -61,53 +58,104 @@ hugo mod tidy
 
 ### 作为 Git 子模块安装
 
-将 [FixIt](https://github.com/hugo-fixit/FixIt) 和此 git 存储库克隆到你的主题文件夹中，并将其作为网站目录的子模块添加。
-
 ```bash
 git submodule add https://github.com/hugo-fixit/FixIt.git themes/FixIt
-git submodule add https://github.com/hugo-fixit/{component-xxx}.git themes/{component-xxx}
+git submodule add https://github.com/0x5c0f/cmpt-area-restriction.git themes/cmpt-area-restriction
 ```
 
-接下来编辑项目的 `hugo.toml` 并将此主题组件添加到你的主题中：
+然后在站点 `hugo.toml` 启用：
 
 ```toml
-theme = ["FixIt", "{component-xxx}"]
+theme = ["FixIt", "cmpt-area-restriction"]
 ```
 
 ## 配置
 
-为了通过 FixIt 主题开放的 [自定义块](https://fixit.lruihao.cn/references/blocks/) 将 `{xxx}.fixit.html` 注入到 `custom-assets` 中，你需要填写以下必要配置：
+### 1. 挂载组件自定义块（必须）
+
+在站点 `hugo.toml` 增加：
 
 ```toml
-[params]
-
 [params.customPartials]
-# ... other partials
-head = []
-profile = []
-aside = []
-comment = []
-footer = []
-widgets = []
-assets = [
-  "inject/{xxx}.fixit.html",
-]
-postFooterBefore = []
-postFooterAfter = []
-# ... other partials
+assets = ["inject/cmpt-area-restriction.fixit.html"]
+postContentBefore = ["plugin/cmpt-area-restriction.html"]
 ```
 
-TODO 如有需要，请在此处添加配置...
+如果你已有其他 `assets` 或 `postContentBefore` 项，请追加，不要整段覆盖。
 
-## 使用 Shortcode
+### 2. 全局默认配置
 
-以下是一个使用示例：
+```toml
+[params.page.areaRestriction]
+enable = false
+mode = "blacklist"            # blacklist | whitelist
+countries = ["CN"]            # ISO 3166-1 alpha-2
+onDetectionFailure = "allow"  # allow | deny
 
-```markdown
-{{< shortcode-xxx >}}
+[params.page.areaRestriction.provider]
+type = "http-json"
+api = ""                      # 默认空，需显式配置（推荐: https://ipinfo.io/json）
+countryField = "country"
+timeout = 5000
+
+[params.page.areaRestriction.message]
+pending = "正在检测访问权限..."
+title = "抱歉，您当前所在的区域暂无权限访问本篇内容。"
+description = "为遵循您所在地区适用的法律法规，本篇内容暂不提供访问。感谢您的理解。"
+```
+
+### 3. 单篇文章覆盖配置
+
+```yaml
+---
+title: "受限文章"
+areaRestriction:
+  enable: true
+  mode: blacklist
+  countries: ["CN"]
+  onDetectionFailure: deny
+  provider:
+    api: "https://your-geo-api.example.com/json"
+    countryField: "country"
+    timeout: 4000
+  message:
+    title: "抱歉，您当前所在的区域暂无权限访问本篇内容。"
+    description: "为遵循您所在地区适用的法律法规，本篇内容暂不提供访问。感谢您的理解。"
+---
+```
+
+## 判定逻辑
+
+### 生效条件（重要）
+
+组件仅在同时满足以下条件时才会启用限制：
+
+- `enable = true`
+- `countries` 非空（至少一个 ISO 国家码）
+
+如果只设置 `enable = true` 但 `countries = []`，则不会拦截正文。
+
+- `mode = blacklist`: 命中 `countries` -> 屏蔽正文
+- `mode = whitelist`: 未命中 `countries` -> 屏蔽正文
+- 检测失败时按 `onDetectionFailure`：
+  - `allow`: 显示正文
+  - `deny`: 显示限制提示
+
+## Provider 响应要求
+
+- 请求方法：`GET`
+- 请求头：`Accept: application/json`
+- 返回 JSON，`countryField` 对应值为两位国家码（如 `CN`、`US`）
+
+示例响应：
+
+```json
+{
+  "country": "CN"
+}
 ```
 
 ## 参考
 
+- [Open Custom Blocks | FixIt](https://fixit.lruihao.cn/zh-cn/references/blocks/)
 - [开发主题组件 | FixIt](https://fixit.lruihao.cn/contributing/components/)
-- [如何开发 Hugo 主题组件 | FixIt](https://fixit.lruihao.cn/components/dev-component/)

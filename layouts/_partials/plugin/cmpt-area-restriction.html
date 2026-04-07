@@ -1,0 +1,91 @@
+{{- if .IsPage -}}
+  {{- $pageParams := .Params | default dict -}}
+  {{- $default := site.Params.page.areaRestriction | default site.Params.page.arearestriction | default dict -}}
+  {{- $pageCfg := $pageParams.areaRestriction | default $pageParams.arearestriction -}}
+  {{- $cfg := dict -}}
+  {{- $enable := ($default.enable | default false) -}}
+
+  {{- if reflect.IsMap $pageCfg -}}
+    {{- $cfg = $pageCfg | merge $default -}}
+    {{- if isset $pageCfg "enable" -}}
+      {{- $enable = index $pageCfg "enable" -}}
+    {{- end -}}
+  {{- else if eq $pageCfg true -}}
+    {{- $cfg = dict "enable" true | merge $default -}}
+    {{- $enable = true -}}
+  {{- else if eq $pageCfg false -}}
+    {{- $cfg = dict "enable" false | merge $default -}}
+    {{- $enable = false -}}
+  {{- else -}}
+    {{- $cfg = $default -}}
+  {{- end -}}
+
+  {{- $mode := lower ($cfg.mode | default "blacklist") -}}
+  {{- if not (in (slice "blacklist" "whitelist") $mode) -}}
+    {{- $mode = "blacklist" -}}
+  {{- end -}}
+
+  {{- $onFailure := lower ($cfg.onDetectionFailure | default $cfg.ondetectionfailure | default "allow") -}}
+  {{- if not (in (slice "allow" "deny") $onFailure) -}}
+    {{- $onFailure = "allow" -}}
+  {{- end -}}
+
+  {{- $countries := slice -}}
+  {{- with $cfg.countries -}}
+    {{- if reflect.IsSlice . -}}
+      {{- range . -}}
+        {{- $country := upper (strings.TrimSpace (printf "%v" .)) -}}
+        {{- if findRE "^[A-Z]{2}$" $country -}}
+          {{- $countries = $countries | append $country -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else if reflect.IsString . -}}
+      {{- range (split . ",") -}}
+        {{- $country := upper (strings.TrimSpace .) -}}
+        {{- if findRE "^[A-Z]{2}$" $country -}}
+          {{- $countries = $countries | append $country -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $countries = $countries | uniq -}}
+
+  {{- if (eq $enable true) | and (gt (len $countries) 0) -}}
+    {{- $providerDefault := $default.provider | default dict -}}
+    {{- $provider := $cfg.provider | default dict -}}
+    {{- if reflect.IsMap $provider -}}
+      {{- $provider = $provider | merge $providerDefault -}}
+    {{- else -}}
+      {{- $provider = $providerDefault -}}
+    {{- end -}}
+
+    {{- $messageDefault := $default.message | default dict -}}
+    {{- $message := $cfg.message | default dict -}}
+    {{- if reflect.IsMap $message -}}
+      {{- $message = $message | merge $messageDefault -}}
+    {{- else -}}
+      {{- $message = $messageDefault -}}
+    {{- end -}}
+
+    <div
+      class="cmpt-area-restriction"
+      data-ar-enabled="true"
+      data-ar-state="pending"
+      data-ar-mode="{{ $mode }}"
+      data-ar-countries="{{ delimit $countries "," }}"
+      data-ar-on-failure="{{ $onFailure }}"
+      data-ar-provider-type="{{ lower ($provider.type | default "http-json") }}"
+      data-ar-provider-api="{{ $provider.api | default "" }}"
+      data-ar-provider-country-field="{{ $provider.countryField | default $provider.countryfield | default "country" }}"
+      data-ar-provider-timeout="{{ $provider.timeout | default 5000 }}"
+    >
+      <div class="cmpt-area-restriction__pending" data-ar-pending>
+        <p class="cmpt-area-restriction__pending-text">{{ ($message.pending | default (T "cmptAreaRestrictionPending")) | .RenderString }}</p>
+      </div>
+      <div class="cmpt-area-restriction__blocked" data-ar-blocked hidden>
+        <h2 class="cmpt-area-restriction__blocked-title">{{ ($message.title | default (T "cmptAreaRestrictionTitle")) | .RenderString }}</h2>
+        <p class="cmpt-area-restriction__blocked-description">{{ ($message.description | default (T "cmptAreaRestrictionDescription")) | .RenderString }}</p>
+      </div>
+    </div>
+  {{- end -}}
+{{- end -}}

@@ -3,4 +3,28 @@
 
 [module.hugoVersion]
 extended = true
-min = "0.147.7"
+min = "0.156.0"
+
+[params.page.areaRestriction]
+enable = false
+# access mode: ["blacklist", "whitelist"]
+mode = "blacklist"
+# ISO 3166-1 alpha-2 country codes, e.g. ["CN", "SG"]
+countries = []
+# fallback policy when geolocation detection fails: ["allow", "deny"]
+onDetectionFailure = "allow"
+
+[params.page.areaRestriction.provider]
+# provider type, current supported: ["http-json"]
+type = "http-json"
+# customizable geolocation API endpoint (or use your self-hosted/commercial endpoint)
+api = "" # default empty, configure explicitly (recommended: https://ipinfo.io/json)
+# JSON field path to read country code from response body
+countryField = "country"
+# request timeout in milliseconds
+timeout = 5000
+
+# [params.page.areaRestriction.message]
+# pending = "Checking access permission..."
+# title = "Sorry, this article is currently unavailable in your region."
+# description = "To comply with applicable laws and regulations in your region, access to this article is restricted. Thank you for your understanding."

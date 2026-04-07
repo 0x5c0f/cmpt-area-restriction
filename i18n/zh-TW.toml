@@ -1,0 +1,3 @@
+cmptAreaRestrictionPending = "正在檢測訪問權限..."
+cmptAreaRestrictionTitle = "抱歉，您目前所在的地區暫無權限存取本篇內容。"
+cmptAreaRestrictionDescription = "為遵循您所在地區適用的法律法規，本篇內容暫不提供存取。感謝您的理解。"
