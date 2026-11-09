@@ -1,7 +1,7 @@
 {{- if .IsPage -}}
   {{- $pageParams := .Params | default dict -}}
-  {{- $default := site.Params.page.areaRestriction | default site.Params.page.arearestriction | default dict -}}
-  {{- $pageCfg := $pageParams.areaRestriction | default $pageParams.arearestriction -}}
+  {{- $default := site.Params.area_restriction | default dict -}}
+  {{- $pageCfg := $pageParams.area_restriction -}}
   {{- $cfg := dict -}}
   {{- $enable := ($default.enable | default false) -}}
 
@@ -25,7 +25,7 @@
     {{- $mode = "blacklist" -}}
   {{- end -}}
 
-  {{- $onFailure := lower ($cfg.onDetectionFailure | default $cfg.ondetectionfailure | default "allow") -}}
+  {{- $onFailure := lower ($cfg.on_detection_failure | default "allow") -}}
   {{- if not (in (slice "allow" "deny") $onFailure) -}}
     {{- $onFailure = "allow" -}}
   {{- end -}}
@@ -76,7 +76,7 @@
       data-ar-on-failure="{{ $onFailure }}"
       data-ar-provider-type="{{ lower ($provider.type | default "http-json") }}"
       data-ar-provider-api="{{ $provider.api | default "" }}"
-      data-ar-provider-country-field="{{ $provider.countryField | default $provider.countryfield | default "country" }}"
+      data-ar-provider-country-field="{{ $provider.country_field | default "country" }}"
       data-ar-provider-timeout="{{ $provider.timeout | default 5000 }}"
     >
       <div class="cmpt-area-restriction__pending" data-ar-pending>

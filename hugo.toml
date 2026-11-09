@@ -5,26 +5,26 @@
 extended = true
 min = "0.156.0"
 
-[params.page.areaRestriction]
+[params.area_restriction]
 enable = false
 # access mode: ["blacklist", "whitelist"]
 mode = "blacklist"
 # ISO 3166-1 alpha-2 country codes, e.g. ["CN", "SG"]
 countries = []
 # fallback policy when geolocation detection fails: ["allow", "deny"]
-onDetectionFailure = "allow"
+on_detection_failure = "allow"
 
-[params.page.areaRestriction.provider]
+[params.area_restriction.provider]
 # provider type, current supported: ["http-json"]
 type = "http-json"
 # customizable geolocation API endpoint (or use your self-hosted/commercial endpoint)
 api = "" # default empty, configure explicitly (recommended: https://ipinfo.io/json)
 # JSON field path to read country code from response body
-countryField = "country"
+country_field = "country"
 # request timeout in milliseconds
 timeout = 5000
 
-# [params.page.areaRestriction.message]
+# [params.area_restriction.message]
 # pending = "Checking access permission..."
 # title = "Sorry, this article is currently unavailable in your region."
 # description = "To comply with applicable laws and regulations in your region, access to this article is restricted. Thank you for your understanding."

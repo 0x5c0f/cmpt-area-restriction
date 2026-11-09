@@ -20,17 +20,17 @@
 
 ## 特性
 
-- 基于 `customPartials.postContentBefore` 注入限制提示容器
-- 基于 `customPartials.assets` 注入独立 CSS/JS
+- 基于 `custom_partials.post_content_before` 注入限制提示容器
+- 基于 `custom_partials.assets` 注入独立 CSS/JS
 - 配置优先级：页面配置 > 全局配置 > 组件默认值
 - 支持 `blacklist` / `whitelist`
-- 支持 `onDetectionFailure = allow | deny`
+- 支持 `on_detection_failure = allow | deny`
 - 支持自定义地理位置查询 API（`provider.api`，默认空）
 - 默认提示文案支持多语言
 
 ## 要求
 
-- FixIt `v0.4.0` 或更高版本
+- FixIt `v1.0.0-rc.2` 或更高版本
 - Hugo Extended `v0.156.0` 或更高版本
 
 ## 安装组件
@@ -76,29 +76,29 @@ theme = ["FixIt", "cmpt-area-restriction"]
 在站点 `hugo.toml` 增加：
 
 ```toml
-[params.customPartials]
+[params.custom_partials]
 assets = ["inject/cmpt-area-restriction.fixit.html"]
-postContentBefore = ["plugin/cmpt-area-restriction.html"]
+post_content_before = ["plugin/cmpt-area-restriction.html"]
 ```
 
-如果你已有其他 `assets` 或 `postContentBefore` 项，请追加，不要整段覆盖。
+如果你已有其他 `assets` 或 `post_content_before` 项，请追加，不要整段覆盖。
 
 ### 2. 全局默认配置
 
 ```toml
-[params.page.areaRestriction]
+[params.area_restriction]
 enable = false
 mode = "blacklist"            # blacklist | whitelist
 countries = ["CN"]            # ISO 3166-1 alpha-2
-onDetectionFailure = "allow"  # allow | deny
+on_detection_failure = "allow"  # allow | deny
 
-[params.page.areaRestriction.provider]
+[params.area_restriction.provider]
 type = "http-json"
 api = ""                      # 默认空，需显式配置（推荐: https://ipinfo.io/json）
-countryField = "country"
+country_field = "country"
 timeout = 5000
 
-[params.page.areaRestriction.message]
+[params.area_restriction.message]
 pending = "正在检测访问权限..."
 title = "抱歉，您当前所在的区域暂无权限访问本篇内容。"
 description = "为遵循您所在地区适用的法律法规，本篇内容暂不提供访问。感谢您的理解。"
@@ -109,14 +109,14 @@ description = "为遵循您所在地区适用的法律法规，本篇内容暂�
 ```yaml
 ---
 title: "受限文章"
-areaRestriction:
+area_restriction:
   enable: true
   mode: blacklist
   countries: ["CN"]
-  onDetectionFailure: deny
+  on_detection_failure: deny
   provider:
     api: "https://your-geo-api.example.com/json"
-    countryField: "country"
+    country_field: "country"
     timeout: 4000
   message:
     title: "抱歉，您当前所在的区域暂无权限访问本篇内容。"
@@ -137,7 +137,7 @@ areaRestriction:
 
 - `mode = blacklist`: 命中 `countries` -> 屏蔽正文
 - `mode = whitelist`: 未命中 `countries` -> 屏蔽正文
-- 检测失败时按 `onDetectionFailure`：
+- 检测失败时按 `on_detection_failure`：
   - `allow`: 显示正文
   - `deny`: 显示限制提示
 
@@ -145,7 +145,7 @@ areaRestriction:
 
 - 请求方法：`GET`
 - 请求头：`Accept: application/json`
-- 返回 JSON，`countryField` 对应值为两位国家码（如 `CN`、`US`）
+- 返回 JSON，`country_field` 对应值为两位国家码（如 `CN`、`US`）
 
 示例响应：
 

@@ -1,7 +1,7 @@
 {{- if .IsPage -}}
   {{- $pageParams := .Params | default dict -}}
-  {{- $default := site.Params.page.areaRestriction | default site.Params.page.arearestriction | default dict -}}
-  {{- $pageCfg := $pageParams.areaRestriction | default $pageParams.arearestriction -}}
+  {{- $default := site.Params.area_restriction | default dict -}}
+  {{- $pageCfg := $pageParams.area_restriction -}}
   {{- $cfg := dict -}}
   {{- $enable := ($default.enable | default false) -}}
 
